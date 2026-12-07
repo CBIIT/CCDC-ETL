@@ -4,6 +4,7 @@ const loadHelper = require("./loadHelper");
 const { toNumber } = require("lodash");
 const elasticsearch = require("../../common/elasticsearch");
 const utils = require("../../common/utils");
+const { projectDataset, projectResource } = require("./globalSearchProjection");
 const {
   readNCItDiseaseSynonyms,
   readNCItTumorSiteSynonyms,
@@ -311,6 +312,7 @@ load.run = async () => {
         });
       }
       //indexing dataset into elasticsearch
+      Object.assign(tmp, projectDataset(tmp, drs[i]));
       let result = await elasticsearch.addDocument(config.indexDS.alias, tmp.data_resource_id + "_" + tmp.dataset_id , tmp);
       dsDocuments.push(tmp);
       logger.info("Indexed document into elasticsearch: " + result._id);
@@ -360,6 +362,7 @@ load.run = async () => {
       drDocument.data_update_date = Math.max(drs[i].initial_submission_date, drs[i].data_update_date);
     }
     drDocument.data_update_date = utils.timestampToString(drDocument.data_update_date);
+    Object.assign(drDocument, projectResource(drDocument));
     let result = await elasticsearch.addDocument(config.indexDR.alias, drDocument.data_resource_id , drDocument);
     drDocuments.push(drDocument);
     logger.info("Indexed document into elasticsearch: " + result._id);

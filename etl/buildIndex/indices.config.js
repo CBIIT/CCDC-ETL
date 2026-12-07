@@ -1,4 +1,5 @@
 var indices = {};
+const { DATASET_SEARCH_FIELDS, RESOURCE_SEARCH_FIELDS } = require("../load/globalSearchProjection");
 
 indices.datasetsIndexConfig = {
   settings: {
@@ -663,5 +664,14 @@ indices.documentsIndexConfig = {
     }
   }
 };
+
+for (const [index, fields] of [
+  [indices.datasetsIndexConfig, DATASET_SEARCH_FIELDS],
+  [indices.dataresourcesIndexConfig, RESOURCE_SEARCH_FIELDS],
+]) {
+  for (const field of fields) {
+    index.mappings.properties[field] = { type: "text", analyzer: "standard" };
+  }
+}
 
 module.exports = indices;
