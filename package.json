@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "test": "vitest",
-    "test:ci": "TZ=UTC CI=true vitest --reporter verbose --coverage --maxConcurrency=2"
+    "test:ci": "TZ=UTC CI=true vitest --reporter verbose --coverage --maxConcurrency=2",
+    "search:migrate": "node scripts/globalSearchMigration.js"
   },
   "repository": {
     "type": "git",
