@@ -124,7 +124,15 @@ loadHelper.deletePreviousAggratedData = async () => {
   }
 };
 
+const requireSubmissionIDs = (submissionIDs) => {
+  if (!Array.isArray(submissionIDs) || submissionIDs.length === 0 ||
+      !submissionIDs.every((id) => Number.isInteger(id) && id > 0)) {
+    throw new Error("Cannot aggregate data without valid submission IDs.");
+  }
+};
+
 loadHelper.insertAggratedData = async (submissionIDs) => {
+  requireSubmissionIDs(submissionIDs);
   let sql = "insert into aggragation (data_element, element_value, dataset_count) "
         +"select data_element, element_value, sum(1) from digests where core_element=1 and dataset_id in (select ds.id from datasets ds where ds.submission_id in ("
         +submissionIDs.join()+")) group by data_element, element_value";
@@ -142,6 +150,7 @@ loadHelper.insertAggratedData = async (submissionIDs) => {
 };
 
 loadHelper.insertAggratedDataForDataResource = async (submissionIDs) => {
+  requireSubmissionIDs(submissionIDs);
   let sql = "insert into aggragation (data_element, element_value, dataset_count) "
         +"select 'Resource', sub.resource_id, sum(1) from submissions sub, datasets ds where ds.submission_id = sub.id and sub.id in ("
         +submissionIDs.join()+") group by sub.resource_id";

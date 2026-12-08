@@ -60,12 +60,21 @@ load.run = async () => {
   const tumorSiteSynonyms = utils.readNCItTumorSiteSynonyms();
   //get data resource list from table data_resources
   const drs = await loadHelper.getDataResources();
+  if (!Array.isArray(drs)) {
+    throw new Error("Cannot load data resources from MySQL. Check the preceding database error and connection configuration.");
+  }
+  if (drs.length === 0) {
+    throw new Error("No data resources found in MySQL. Check the selected database and digest extraction before loading.");
+  }
   const submissionIDs = [];
   //iterator on data resource
   for(let i = 0; i< drs.length; i++){
     logger.info("Start transforming and loading data into elasticsearch for data resource: " + drs[i].id);
     //pick the most up-to-date submission to process
     const submission = await loadHelper.getSubmissionUpToDate(drs[i].id);
+    if (!Array.isArray(submission) || !submission[0] || !Number.isInteger(submission[0].id) || submission[0].id <= 0) {
+      throw new Error("No valid submission found for data resource " + drs[i].id + ". Check extraction and preceding database errors before loading.");
+    }
     submissionIDs.push(submission[0].id);
     //get datasets basic info
     const datasets = await loadHelper.getDatasets(submission[0].id);
